@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Outlet, Link, useNavigate } from 'react-router-dom';
+import { Outlet, Link, useNavigate, Navigate } from 'react-router-dom';
 import { ShoppingCart, User, Search, Leaf, MapPin, Heart, Bell, ChevronDown, Menu, X, LogOut } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 
@@ -11,6 +11,10 @@ export default function CustomerLayout() {
   const [search, setSearch] = useState('');
   const [mobileMenu, setMobileMenu] = useState(false);
   const cartTotal = cart.reduce((a, i) => a + i.price * i.quantity, 0);
+
+  if (!currentUser || currentUser.role !== 'customer') {
+    return <Navigate to="/login" replace />;
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">

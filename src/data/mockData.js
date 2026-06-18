@@ -20,13 +20,18 @@ export const PRODUCTS = [
   { id:'p11',name:'Marigold', category:'Flowers',    price:150, unit:'kg', minStock:30,  image:'https://images.unsplash.com/photo-1563241527-3004b7be0ffd?w=400&q=80', organic:true,  seasonal:true  },
 ];
 
-// ─── WAREHOUSES & CLUSTERS (1 each for simplicity) ───
+// ─── WAREHOUSES & CLUSTERS ───
 export const WAREHOUSES = [
   { id:'w1', name:'Chennai Central Hub', city:'Chennai', capacity:5000, lat:13.0827, lng:80.2707 },
+  { id:'w2', name:'Coimbatore Hub', city:'Coimbatore', capacity:4000, lat:11.0168, lng:76.9558 },
+  { id:'w3', name:'Salem Hub', city:'Salem', capacity:3000, lat:11.6643, lng:78.1460 },
 ];
 
 export const CLUSTERS = [
   { id:'c1', name:'Thanjavur Cluster', location:'Thanjavur', warehouseId:'w1', capacity:2500, managerId:'m1' },
+  { id:'c2', name:'Salem Cluster', location:'Salem', warehouseId:'w3', capacity:2000, managerId:'m2' },
+  { id:'c3', name:'Erode Cluster', location:'Erode', warehouseId:'w2', capacity:2200, managerId:'m3' },
+  { id:'c4', name:'Coimbatore Cluster', location:'Coimbatore', warehouseId:'w2', capacity:3000, managerId:'m4' },
 ];
 
 // ─── FARMERS (5 curated) ───
@@ -34,8 +39,8 @@ export const FARMERS = [
   { id: 'f1', name: 'Ramesh Kumar', mobile: '9988776655', location: 'Thanjavur', clusterId: 'c1', clusterName: 'Thanjavur Cluster', warehouseId: 'w1', primaryProduct: 'Tomato', totalCapacity: 200, type: 'Small', reliabilityScore: 98, onTimeDelivery: 95, qualityAcceptanceRate: 92, totalDeliveries: 120, joinedDate: '2022-01-15', bankVerified: true, rating: '4.8' },
   { id: 'f2', name: 'Suresh Pillai', mobile: '9988776644', location: 'Thanjavur', clusterId: 'c1', clusterName: 'Thanjavur Cluster', warehouseId: 'w1', primaryProduct: 'Onion', totalCapacity: 400, type: 'Large', reliabilityScore: 85, onTimeDelivery: 88, qualityAcceptanceRate: 90, totalDeliveries: 80, joinedDate: '2022-05-10', bankVerified: true, rating: '4.2' },
   { id: 'f3', name: 'Muthu Vel', mobile: '9988776633', location: 'Thanjavur', clusterId: 'c1', clusterName: 'Thanjavur Cluster', warehouseId: 'w1', primaryProduct: 'Banana', totalCapacity: 150, type: 'Small', reliabilityScore: 92, onTimeDelivery: 90, qualityAcceptanceRate: 95, totalDeliveries: 200, joinedDate: '2021-11-20', bankVerified: true, rating: '4.5' },
-  { id: 'f4', name: 'Karthik N', mobile: '9988776622', location: 'Thanjavur', clusterId: 'c1', clusterName: 'Thanjavur Cluster', warehouseId: 'w1', primaryProduct: 'Apple', totalCapacity: 100, type: 'Small', reliabilityScore: 99, onTimeDelivery: 98, qualityAcceptanceRate: 99, totalDeliveries: 50, joinedDate: '2023-02-01', bankVerified: false, rating: '4.9' },
-  { id: 'f5', name: 'Selvan R', mobile: '9988776611', location: 'Thanjavur', clusterId: 'c1', clusterName: 'Thanjavur Cluster', warehouseId: 'w1', primaryProduct: 'Rose', totalCapacity: 500, type: 'Large', reliabilityScore: 78, onTimeDelivery: 80, qualityAcceptanceRate: 85, totalDeliveries: 300, joinedDate: '2020-08-14', bankVerified: true, rating: '3.9' },
+  { id: 'f4', name: 'Karthik N', mobile: '9988776622', location: 'Thanjavur', clusterId: 'c1', clusterName: 'Thanjavur Cluster', warehouseId: 'w1', primaryProduct: 'Mango', totalCapacity: 100, type: 'Small', reliabilityScore: 99, onTimeDelivery: 98, qualityAcceptanceRate: 99, totalDeliveries: 50, joinedDate: '2023-02-01', bankVerified: false, rating: '4.9' },
+  { id: 'f5', name: 'Selvan R', mobile: '9988776611', location: 'Thanjavur', clusterId: 'c1', clusterName: 'Thanjavur Cluster', warehouseId: 'w1', primaryProduct: 'Jasmine', totalCapacity: 500, type: 'Large', reliabilityScore: 78, onTimeDelivery: 80, qualityAcceptanceRate: 85, totalDeliveries: 300, joinedDate: '2020-08-14', bankVerified: true, rating: '3.9' },
 ];
 
 // ─── FARMER STOCK ───
@@ -54,8 +59,12 @@ export const generateInventory = () => [
   { id: 'inv_w1_p3', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p3', product: 'Banana', category: 'Fruits', batchId: 'BCH-1003', qty: 30, arrivalDate: fmt(addDays(new Date(), -4)), expiryDate: fmt(addDays(new Date(), 1)), daysLeft: 1, status: 'Expiring Soon' },
   { id: 'inv_w1_p4', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p4', product: 'Apple', category: 'Fruits', batchId: 'BCH-1004', qty: 0, arrivalDate: fmt(addDays(new Date(), -10)), expiryDate: fmt(addDays(new Date(), -1)), daysLeft: -1, status: 'Out of Stock' },
   { id: 'inv_w1_p6', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p6', product: 'Carrot', category: 'Vegetables', batchId: 'BCH-1005', qty: 150, arrivalDate: fmt(addDays(new Date(), -1)), expiryDate: fmt(addDays(new Date(), 5)), daysLeft: 5, status: 'Good' },
-  { id: 'inv_w1_p8', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p8', product: 'Mango', category: 'Fruits', batchId: 'BCH-1006', qty: 80, arrivalDate: fmt(addDays(new Date(), -2)), expiryDate: fmt(addDays(new Date(), 2)), daysLeft: 2, status: 'Expiring Soon' },
-  { id: 'inv_w1_p10', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p10', product: 'Jasmine', category: 'Flowers', batchId: 'BCH-1007', qty: 5, arrivalDate: fmt(addDays(new Date(), -1)), expiryDate: fmt(addDays(new Date(), 1)), daysLeft: 1, status: 'Low Stock' },
+  { id: 'inv_w1_p7', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p7', product: 'Potato', category: 'Vegetables', batchId: 'BCH-1006', qty: 500, arrivalDate: fmt(addDays(new Date(), -2)), expiryDate: fmt(addDays(new Date(), 10)), daysLeft: 10, status: 'Good' },
+  { id: 'inv_w1_p8', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p8', product: 'Mango', category: 'Fruits', batchId: 'BCH-1007', qty: 80, arrivalDate: fmt(addDays(new Date(), -2)), expiryDate: fmt(addDays(new Date(), 2)), daysLeft: 2, status: 'Expiring Soon' },
+  { id: 'inv_w1_p9', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p9', product: 'Guava', category: 'Fruits', batchId: 'BCH-1008', qty: 40, arrivalDate: fmt(addDays(new Date(), -1)), expiryDate: fmt(addDays(new Date(), 4)), daysLeft: 4, status: 'Good' },
+  { id: 'inv_w1_p10', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p10', product: 'Jasmine', category: 'Flowers', batchId: 'BCH-1009', qty: 5, arrivalDate: fmt(addDays(new Date(), -1)), expiryDate: fmt(addDays(new Date(), 1)), daysLeft: 1, status: 'Low Stock' },
+  { id: 'inv_w1_p11', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p11', product: 'Marigold', category: 'Flowers', batchId: 'BCH-1010', qty: 15, arrivalDate: fmt(addDays(new Date(), -1)), expiryDate: fmt(addDays(new Date(), 2)), daysLeft: 2, status: 'Good' },
+  { id: 'inv_w1_p5', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p5', product: 'Rose', category: 'Flowers', batchId: 'BCH-1011', qty: 10, arrivalDate: fmt(addDays(new Date(), -1)), expiryDate: fmt(addDays(new Date(), 1)), daysLeft: 1, status: 'Low Stock' },
 ];
 
 // ─── CUSTOMERS (5 curated) ───

@@ -26,6 +26,10 @@ export default function Login() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    if (email !== DEMO_CREDS.email || password !== DEMO_CREDS.password) {
+      alert('Invalid credentials! Please use demo@greencart.com and demo123');
+      return;
+    }
     setLoading(true);
     await new Promise(r => setTimeout(r, 600));
     login(role.id);

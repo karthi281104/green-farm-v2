@@ -58,9 +58,9 @@ function InspectionForm({ batch, onApprove, onPartial, onReject, onClose }) {
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <Btn onClick={() => onApprove(batch.id)} variant="primary" icon={CheckCircle}>Approve</Btn>
-        <Btn onClick={() => onPartial(batch.id)} variant="secondary" icon={AlertOctagon} className="!text-amber-600 !border-amber-200 hover:!bg-amber-50">Partial</Btn>
-        <Btn onClick={() => onReject(batch.id)} variant="danger" icon={XCircle}>Reject</Btn>
+        <Btn onClick={() => onApprove(batch.id, { actualWeight, freshness, damage, quality })} variant="primary" icon={CheckCircle}>Approve</Btn>
+        <Btn onClick={() => onPartial(batch.id, { actualWeight, freshness, damage, quality })} variant="secondary" icon={AlertOctagon} className="!text-amber-600 !border-amber-200 hover:!bg-amber-50">Partial</Btn>
+        <Btn onClick={() => onReject(batch.id, { actualWeight, freshness, damage, quality })} variant="danger" icon={XCircle}>Reject</Btn>
       </div>
     </div>
   );
@@ -151,9 +151,9 @@ export default function QualityInspection() {
         {selected && (
           <InspectionForm
             batch={selected}
-            onApprove={id => { approveQualityBatch(id); setSelected(null); }}
-            onPartial={id => { approveQualityBatch(id, true); setSelected(null); }}
-            onReject={id => { rejectQualityBatch(id); setSelected(null); }}
+            onApprove={(id, stats) => { approveQualityBatch(id, false, stats); setSelected(null); }}
+            onPartial={(id, stats) => { approveQualityBatch(id, true, stats); setSelected(null); }}
+            onReject={(id, stats) => { rejectQualityBatch(id, stats); setSelected(null); }}
             onClose={() => setSelected(null)}
           />
         )}

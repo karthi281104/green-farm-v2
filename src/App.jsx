@@ -39,6 +39,7 @@ import AdminOrders from './pages/admin/Orders';
 import AdminAnalytics from './pages/admin/Analytics';
 import AdminSimulation from './pages/admin/Simulation';
 import AdminFarmers from './pages/admin/Farmers';
+import NotFound from './pages/NotFound';
 
 export default function App() {
   return (
@@ -99,7 +100,7 @@ export default function App() {
           </Route>
 
           {/* Fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </StoreProvider>

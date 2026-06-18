@@ -47,6 +47,10 @@ export default function DashboardLayout({ role }) {
   const menus = MENUS[role] || [];
   const hasActiveSimulation = Object.values(simulations).some(Boolean);
 
+  if (!currentUser || currentUser.role !== role) {
+    return <Navigate to="/login" replace />;
+  }
+
   const handleLogout = () => { logout(); navigate('/'); };
 
   return (

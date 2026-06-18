@@ -5,10 +5,10 @@ import { Box, TrendingDown, Activity, Truck, ArrowUpRight } from 'lucide-react';
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 export default function WarehouseDashboard() {
-  const { inventory, orders, deliveries, analytics, warehouses } = useStore();
-  const hub = warehouses[0];
+  const { inventory, orders, deliveries, analytics, warehouses, currentUser } = useStore();
+  const hub = warehouses.find(w => w.id === currentUser?.warehouseId) || warehouses[0];
 
-  const hubInv = inventory.filter(i => i.warehouseId === 'w1');
+  const hubInv = inventory.filter(i => i.warehouseId === hub.id);
   const totalStock = hubInv.reduce((a, i) => a + i.qty, 0);
   const lowStock = hubInv.filter(i => i.status === 'Low Stock').length;
   const expiring = hubInv.filter(i => i.status === 'Expiring Soon').length;

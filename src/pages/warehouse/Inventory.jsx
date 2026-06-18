@@ -6,7 +6,7 @@ import { AlertTriangle, Filter, Plus } from 'lucide-react';
 const STATUS_FILTERS = ['All','Good','Low Stock','Expiring Soon','Out of Stock'];
 
 export default function WarehouseInventory() {
-  const { inventory, purgeSpoiledInventory } = useStore();
+  const { inventory, purgeSpoiledInventory, addNotification } = useStore();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
@@ -35,7 +35,7 @@ export default function WarehouseInventory() {
           <Btn variant="secondary" onClick={purgeSpoiledInventory} className="!text-red-600 !bg-red-50 hover:!bg-red-100">
             🗑️ Purge Spoiled
           </Btn>
-          <Btn variant="primary" icon={Plus}>Add Stock</Btn>
+          <Btn variant="primary" icon={Plus} onClick={() => addNotification('Manual stock entry opening...', 'info')}>Add Stock</Btn>
         </div>
       </div>
 

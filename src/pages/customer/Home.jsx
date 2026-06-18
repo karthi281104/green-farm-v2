@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 const CATEGORIES = ['All', 'Vegetables', 'Fruits', 'Flowers'];
 
 function ProductCard({ product }) {
-  const { addToCart, toggleWishlist, wishlist, cart, inventory } = useStore();
+  const { addToCart, updateCartQty, toggleWishlist, wishlist, cart, inventory } = useStore();
   const inWishlist = wishlist.includes(product.id);
   const cartItem = cart.find(i => i.id === product.id);
   
@@ -46,7 +46,7 @@ function ProductCard({ product }) {
           {!outOfStock && (
             cartItem ? (
               <div className="flex items-center gap-1 bg-brand-50 rounded-xl overflow-hidden border border-brand-200">
-                <button onClick={() => addToCart(product, -1)} className="w-8 h-8 flex items-center justify-center text-brand-600 hover:bg-brand-100 transition-colors font-bold">−</button>
+                <button onClick={() => updateCartQty(product.id, -1)} className="w-8 h-8 flex items-center justify-center text-brand-600 hover:bg-brand-100 transition-colors font-bold">−</button>
                 <span className="w-5 text-center text-sm font-bold text-brand-700">{cartItem.quantity}</span>
                 <button onClick={() => addToCart(product)} disabled={cartItem.quantity >= availableStock} className={`w-8 h-8 flex items-center justify-center font-bold transition-colors ${cartItem.quantity >= availableStock ? 'text-slate-300' : 'text-brand-600 hover:bg-brand-100'}`}>+</button>
               </div>

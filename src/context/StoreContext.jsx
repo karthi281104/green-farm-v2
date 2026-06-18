@@ -76,7 +76,10 @@ export function StoreProvider({ children }) {
   }, [addNotification]);
 
   const updateCartQty = useCallback((id, delta) => {
-    setCart(prev => prev.map(i => i.id === id ? { ...i, quantity: Math.max(1, i.quantity + delta) } : i));
+    setCart(prev => {
+      const updated = prev.map(i => i.id === id ? { ...i, quantity: i.quantity + delta } : i);
+      return updated.filter(i => i.quantity > 0);
+    });
   }, []);
 
   const removeFromCart = useCallback((id) => {
@@ -118,8 +121,8 @@ export function StoreProvider({ children }) {
       return null;
     }
 
-    // Deduct from inventory (Fix A: FIFO sort)
-    const newInventory = [...inventory].sort((a,b) => a.daysLeft - b.daysLeft);
+    // Deduct from inventory (Fix A: FIFO sort & Deep Copy)
+    const newInventory = inventory.map(i => ({...i})).sort((a,b) => a.daysLeft - b.daysLeft);
     for (const item of cart) {
       let needed = item.quantity;
       for (let i = 0; i < newInventory.length; i++) {
@@ -144,7 +147,8 @@ export function StoreProvider({ children }) {
       id: `ORD-${Date.now().toString().slice(-5)}`,
       customerId: currentUser?.id || 'cust1',
       customer: currentUser?.name || 'Guest',
-      area: 'Anna Nagar', city: 'Chennai',
+      area: currentUser?.area || 'Anna Nagar', 
+      city: currentUser?.city || 'Chennai',
       items: cart.map(i => ({ productId: i.id, name: i.name, price: i.price, qty: i.quantity, unit: i.unit, subtotal: i.price * i.quantity })),
       itemCount: cart.length,
       subtotal,
@@ -163,6 +167,7 @@ export function StoreProvider({ children }) {
     setDeliveries(prev => [{
       id: `DEL-${Date.now().toString().slice(-5)}`,
       type: 'Warehouse → Customer',
+      orderId: newOrder.id,
       driverName: 'Unassigned', driverId: null,
       vehicle: '—',
       from: 'Chennai Central Hub',
@@ -203,7 +208,9 @@ export function StoreProvider({ children }) {
       let reasons = [];
       
       // 1. Base Forecast from historical
-      let baseForecast = Math.round((50 + Math.random() * 50));
+      const historical = ANALYTICS.productPerformance.find(a => a.product === p.name);
+      let baseForecast = historical ? Math.round(historical.sold / 3) : 50;
+      if (simulations.demandDrop) baseForecast = Math.round(baseForecast * 0.5);
       reasons.push('📈 Analyzed 30-day historical sales data');
 
       // 2. Category-specific adjustments
@@ -244,7 +251,16 @@ export function StoreProvider({ children }) {
         totalInv -= Math.floor(expiringSoon * 0.5); 
       }
 
-      const needed = Math.max(0, finalForecast + safetyStock - totalInv);
+      if (simulations.stockOut) {
+        totalInv = 0;
+        reasons.push('🚨 Critical Stock-Out Simulation: Zero inventory available');
+      }
+
+      let needed = Math.max(0, finalForecast + safetyStock - totalInv);
+      if (simulations.farmerExcess) {
+        needed = Math.max(0, needed - 20); // Arbitrary reduction for excess
+        reasons.push('🌾 Farmer Excess: Adjusted requested quantity down');
+      }
 
       // 4. Farmer Allocation
       const availableFarmers = farmerStock
@@ -364,7 +380,7 @@ export function StoreProvider({ children }) {
   }, [addNotification, procurementRequests]);
 
   // ─── QUALITY INSPECTION ──────────────────────────────────
-  const approveQualityBatch = useCallback((id, partial = false) => {
+  const approveQualityBatch = useCallback((id, partial = false, updatedStats = null) => {
     // Check warehouse capacity
     const currentWeight = inventory.reduce((sum, item) => sum + item.qty, 0);
     const warehouseCap = warehouses.find(w => w.id === 'w1')?.capacity || 5000;
@@ -372,12 +388,15 @@ export function StoreProvider({ children }) {
     setQualityBatches(prev => prev.map(b => {
       if (b.id !== id) return b;
       
-      const acceptedQty = partial ? Math.floor(b.actualWeight * 0.6) : b.actualWeight;
+      const actualW = updatedStats ? updatedStats.actualWeight : b.actualWeight;
+      const finalQuality = updatedStats ? updatedStats.quality : b.quality;
+      
+      const acceptedQty = partial ? Math.floor(actualW * 0.6) : actualW;
       
       if (simulations.warehouseFull || (currentWeight + acceptedQty > warehouseCap)) {
         addNotification(`Warehouse Full: Overflow prevented. ${acceptedQty}kg of ${b.product} routed to secondary storage.`, 'error');
         // Do not add to inventory, mark as overflow
-        return { ...b, status: 'Overflow/Routed' };
+        return { ...b, status: 'Overflow/Routed', actualWeight: actualW, quality: finalQuality };
       }
       
       const newStatus = partial ? 'Partial' : 'Approved';
@@ -413,7 +432,7 @@ export function StoreProvider({ children }) {
       setFarmerStock(fs => fs.map(s => s.id === b.farmerStockId ? { ...s, status: 'Sold' } : s));
       
       addNotification(`Batch ${id} ${partial ? 'partially accepted' : 'approved'} — ${acceptedQty}kg added to inventory`, 'success');
-      return { ...b, status: newStatus };
+      return { ...b, status: newStatus, actualWeight: actualW, quality: finalQuality };
     }));
   }, [addNotification, inventory, warehouses, simulations.warehouseFull]);
 
@@ -430,19 +449,22 @@ export function StoreProvider({ children }) {
   // ─── DELIVERY ─────────────────────────────────────────────
   const startDelivery = useCallback((id) => {
     setDeliveries(prev => prev.map(d => d.id === id ? { ...d, status: 'In Progress', startTime: new Date().toLocaleTimeString() } : d));
+    const delivery = deliveries.find(d => d.id === id);
+    if (delivery?.orderId) {
+      setOrders(prev => prev.map(o => o.id === delivery.orderId ? { ...o, status: 'Out for Delivery' } : o));
+    }
     addNotification('Delivery started', 'info');
-  }, [addNotification]);
+  }, [addNotification, deliveries]);
 
   const completeDelivery = useCallback((id) => {
     setDeliveries(prev => prev.map(d => d.id === id ? { ...d, status: 'Completed' } : d));
-    // Update related order status
-    setOrders(prev => {
-      const pendingOrder = prev.find(o => o.status === 'Out for Delivery');
-      if (pendingOrder) return prev.map(o => o.id === pendingOrder.id ? { ...o, status: 'Delivered' } : o);
-      return prev;
-    });
+    // Update related order status securely
+    const delivery = deliveries.find(d => d.id === id);
+    if (delivery?.orderId) {
+      setOrders(prev => prev.map(o => o.id === delivery.orderId ? { ...o, status: 'Delivered' } : o));
+    }
     addNotification('Delivery completed!', 'success');
-  }, [addNotification]);
+  }, [addNotification, deliveries]);
 
   const failDelivery = useCallback((id) => {
     setDeliveries(prev => prev.map(d => d.id === id ? { ...d, status: 'Failed' } : d));
@@ -482,14 +504,13 @@ export function StoreProvider({ children }) {
   // ─── DERIVED STATS ────────────────────────────────────────
   const getKPIs = useCallback(() => {
     const todayOrders = orders.filter(o => o.date === new Date().toISOString().split('T')[0]);
-    const spike = simulations.demandSpike ? 2 : 1;
     return {
       totalCustomers: customers.length,
       totalFarmers: farmers.length,
       totalClusters: clusters.length,
       totalWarehouses: warehouses.length,
       ordersToday: todayOrders.length,
-      revenueToday: (todayOrders.reduce((a, o) => a + o.total, 0)) * spike,
+      revenueToday: todayOrders.reduce((a, o) => a + o.total, 0),
       activeDeliveries: deliveries.filter(d => d.status === 'In Progress').length,
       pendingOrders: orders.filter(o => o.status === 'Order Placed').length,
       wastagePercent: simulations.qualityRejection ? 8.4 : 2.4,
