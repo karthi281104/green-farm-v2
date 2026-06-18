@@ -60,7 +60,7 @@ function StockForm({ initial = {}, onSave, onCancel, products = [] }) {
 }
 
 export default function FarmerStock() {
-  const { farmerStock, addFarmerStock, updateFarmerStock, deleteFarmerStock, currentUser, products } = useStore();
+  const { farmerStock, addFarmerStock, updateFarmerStock, deleteFarmerStock, currentUser, products, clusters } = useStore();
   const [search, setSearch] = useState('');
   const [addOpen, setAddOpen] = useState(false);
   const [editItem, setEditItem] = useState(null);
@@ -69,7 +69,8 @@ export default function FarmerStock() {
   const filtered = myStock.filter(s => s.product.toLowerCase().includes(search.toLowerCase()));
 
   const handleAdd = (form) => {
-    addFarmerStock({ ...form, farmerId: currentUser?.id || 'f1', farmerName: currentUser?.name || 'Ramesh Kumar', clusterName: 'Thanjavur Cluster' });
+    const clusterName = clusters?.find(c => c.id === currentUser?.clusterId)?.name || 'Thanjavur Cluster';
+    addFarmerStock({ ...form, farmerId: currentUser?.id || 'f1', farmerName: currentUser?.name || 'Ramesh Kumar', clusterName });
     setAddOpen(false);
   };
 

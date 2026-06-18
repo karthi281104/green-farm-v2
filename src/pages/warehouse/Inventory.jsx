@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
-import { SearchBar, StatusBadge } from '../../components/ui/UIKit';
-import { AlertTriangle, Filter } from 'lucide-react';
+import { SearchBar, StatusBadge, Btn } from '../../components/ui/UIKit';
+import { AlertTriangle, Filter, Plus } from 'lucide-react';
 
 const STATUS_FILTERS = ['All','Good','Low Stock','Expiring Soon','Out of Stock'];
 
 export default function WarehouseInventory() {
-  const { inventory } = useStore();
+  const { inventory, purgeSpoiledInventory } = useStore();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
@@ -26,9 +26,17 @@ export default function WarehouseInventory() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">📦 Inventory Management</h1>
-        <p className="text-slate-500">Real-time stock tracking across all warehouses</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">📦 Central Inventory</h1>
+          <p className="text-slate-500">Real-time stock tracking across all warehouses</p>
+        </div>
+        <div className="flex gap-3">
+          <Btn variant="secondary" onClick={purgeSpoiledInventory} className="!text-red-600 !bg-red-50 hover:!bg-red-100">
+            🗑️ Purge Spoiled
+          </Btn>
+          <Btn variant="primary" icon={Plus}>Add Stock</Btn>
+        </div>
       </div>
 
       {/* Alerts */}

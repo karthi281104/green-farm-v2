@@ -26,7 +26,7 @@ export default function Cart() {
   };
 
   const handleCheckout = () => {
-    const orderId = checkout();
+    const orderId = checkout(appliedDiscount);
     if (orderId) navigate('/customer/tracking?orderId=' + orderId);
   };
 
