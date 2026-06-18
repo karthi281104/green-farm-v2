@@ -8,6 +8,7 @@ import DashboardLayout from './components/layout/DashboardLayout';
 import CustomerLayout from './components/layout/CustomerLayout';
 
 // Pages
+import Landing from './pages/Landing';
 import Login from './pages/Login';
 
 // Customer
@@ -48,7 +49,7 @@ export default function App() {
         <Toast />
         <Routes>
           {/* Public */}
-          <Route path="/" element={<Login />} />
+          <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
 
           {/* Customer */}
