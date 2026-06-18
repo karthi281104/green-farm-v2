@@ -99,10 +99,10 @@ export default function DashboardLayout({ role }) {
             </div>
           )}
           <button onClick={handleLogout}
-            className={`flex items-center gap-3 px-3 py-2 rounded-xl text-red-500 hover:bg-red-50 transition-colors w-full ${collapsed ? 'justify-center' : ''}`}
+            className={`group flex items-center gap-3 px-3 py-2 rounded-xl text-red-500 hover:bg-red-50 hover:text-red-600 transition-all duration-300 w-full ${collapsed ? 'justify-center' : ''}`}
           >
-            <LogOut size={18} />
-            {!collapsed && <span className="text-sm font-medium">Logout</span>}
+            <LogOut size={18} className="transition-transform duration-300 group-hover:-translate-x-1 group-active:scale-90" />
+            {!collapsed && <span className="text-sm font-bold transition-all duration-300 group-hover:pl-1">Logout</span>}
           </button>
         </div>
       </aside>

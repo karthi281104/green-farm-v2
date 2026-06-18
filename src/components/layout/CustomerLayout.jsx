@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useNavigate } from 'react-router-dom';
-import { ShoppingCart, User, Search, Leaf, MapPin, Heart, Bell, ChevronDown, Menu, X } from 'lucide-react';
+import { ShoppingCart, User, Search, Leaf, MapPin, Heart, Bell, ChevronDown, Menu, X, LogOut } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 
 const CATEGORIES = ['All', 'Vegetables', 'Fruits', 'Flowers', 'Organic', 'Seasonal'];
@@ -73,8 +73,25 @@ export default function CustomerLayout() {
                 </span>
               )}
             </Link>
-            <button className="p-2.5 text-slate-500 hover:bg-slate-100 rounded-xl transition-colors" onClick={() => navigate('/')}>
-              <User size={22}/>
+            {/* User Details & Logout */}
+            <div className="hidden md:flex items-center gap-2 pl-4 border-l border-slate-200">
+               <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-brand-700 font-bold">
+                 {currentUser?.name?.[0] || 'U'}
+               </div>
+               <button 
+                 onClick={() => { logout(); navigate('/'); }}
+                 className="group flex items-center gap-2 p-2 text-slate-500 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all duration-300"
+               >
+                 <LogOut size={20} className="transition-transform duration-300 group-hover:-translate-x-1 group-active:scale-90" />
+               </button>
+            </div>
+            
+            {/* Mobile User / Logout */}
+            <button 
+              className="md:hidden p-2.5 text-slate-500 hover:bg-red-50 hover:text-red-500 rounded-xl transition-all duration-300 group" 
+              onClick={() => { logout(); navigate('/'); }}
+            >
+              <LogOut size={22} className="transition-transform duration-300 group-hover:-translate-x-1" />
             </button>
           </div>
         </div>

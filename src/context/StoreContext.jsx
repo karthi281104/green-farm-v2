@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback } from 'react';
 import {
   PRODUCTS, WAREHOUSES, CLUSTERS, FARMERS, CUSTOMERS, ANALYTICS,
   generateFarmerStock, generateInventory, generateOrders,
@@ -17,7 +17,7 @@ export function StoreProvider({ children }) {
   const [products] = useState(PRODUCTS);
   const [warehouses] = useState(WAREHOUSES);
   const [clusters] = useState(CLUSTERS);
-  const [farmers, setFarmers] = useState(FARMERS);
+  const [farmers] = useState(FARMERS);
   const [customers] = useState(CUSTOMERS);
 
   // ── Live Data ─────────────────────────────────────────────
@@ -89,6 +89,45 @@ export function StoreProvider({ children }) {
 
   const checkout = useCallback(() => {
     if (cart.length === 0) return null;
+
+    // Check inventory edge case
+    let inventorySufficient = true;
+    let shortageItem = '';
+    const tempInv = [...inventory];
+    
+    for (const item of cart) {
+      let needed = item.quantity;
+      const invItems = tempInv.filter(i => i.productId === item.id && i.qty > 0).sort((a,b) => a.daysLeft - b.daysLeft); // FIFO
+      let available = invItems.reduce((sum, inv) => sum + inv.qty, 0);
+      
+      if (needed > available) {
+        inventorySufficient = false;
+        shortageItem = item.name;
+        break;
+      }
+    }
+
+    if (!inventorySufficient) {
+      addNotification(`Failed: Insufficient inventory for ${shortageItem}. Please reduce quantity.`, 'error');
+      return null;
+    }
+
+    // Deduct from inventory
+    const newInventory = [...inventory];
+    for (const item of cart) {
+      let needed = item.quantity;
+      for (let i = 0; i < newInventory.length; i++) {
+        if (needed <= 0) break;
+        if (newInventory[i].productId === item.id && newInventory[i].qty > 0) {
+          const deduct = Math.min(newInventory[i].qty, needed);
+          newInventory[i].qty -= deduct;
+          needed -= deduct;
+          if (newInventory[i].qty === 0) newInventory[i].status = 'Out of Stock';
+        }
+      }
+    }
+    setInventory(newInventory);
+
     const subtotal = cart.reduce((acc, i) => acc + (i.price * i.quantity), 0);
     const newOrder = {
       id: `ORD-${Date.now().toString().slice(-5)}`,
@@ -106,6 +145,7 @@ export function StoreProvider({ children }) {
       warehouseId: 'w1',
     };
     setOrders(prev => [newOrder, ...prev]);
+
     // Auto create delivery task
     setDeliveries(prev => [{
       id: `DEL-${Date.now().toString().slice(-5)}`,
@@ -118,10 +158,11 @@ export function StoreProvider({ children }) {
       status: 'Pending', items: cart.length, earnings: 120,
       startTime: '—',
     }, ...prev]);
+
     addNotification(`Order ${newOrder.id} placed successfully!`, 'success');
     setCart([]);
     return newOrder.id;
-  }, [cart, currentUser, addNotification]);
+  }, [cart, currentUser, addNotification, inventory]);
 
   // ─── FARMER STOCK ─────────────────────────────────────────
   const addFarmerStock = useCallback((stock) => {
@@ -146,10 +187,11 @@ export function StoreProvider({ children }) {
     const shortage = simulations.farmerShortage;
 
     return PRODUCTS.map(p => {
-      const forecast = Math.round((800 + Math.random() * 1200) * spike);
-      const inv = inventory.filter(i => i.product === p.name).reduce((a, i) => a + i.qty, 0);
-      const safety = Math.floor(forecast * 0.15);
-      const needed = Math.max(0, forecast + safety - inv);
+      // Simulate real-time forecast vs stock
+      const baseForecast = Math.round((50 + Math.random() * 50) * spike);
+      const inv = inventory.filter(i => i.productId === p.id).reduce((a, i) => a + i.qty, 0);
+      const safety = Math.floor(baseForecast * 0.15);
+      const needed = Math.max(0, baseForecast + safety - inv);
 
       const availableFarmers = farmerStock
         .filter(fs => fs.product === p.name && fs.status === 'Available')
@@ -165,6 +207,7 @@ export function StoreProvider({ children }) {
             available: fs.qty, score: farmer?.reliabilityScore || 80,
             distance: `${Math.floor(Math.random()*30)+3} km`,
             type: farmer?.type || 'Small',
+            stockId: fs.id
           };
         });
 
@@ -177,18 +220,19 @@ export function StoreProvider({ children }) {
         remaining -= allocated;
       }
 
-      return { productId: p.id, product: p.name, forecast, currentStock: inv, needed, safety, allocations };
+      return { productId: p.id, product: p.name, forecast: baseForecast, currentStock: inv, needed, safety, allocations };
     }).filter(r => r.needed > 0);
   }, [simulations, inventory, farmerStock]);
 
   const sendProcurementRequests = useCallback((allocations) => {
     const newReqs = allocations.flatMap(a =>
       a.allocations.map(alloc => ({
-        id: `PR-NEW-${Date.now()}-${alloc.farmerId}`,
+        id: `PR-${Date.now().toString().slice(-5)}-${alloc.farmerId}`,
         productId: a.productId,
         product: a.product,
         farmerId: alloc.farmerId,
         farmerName: alloc.farmerName,
+        stockId: alloc.stockId,
         qty: alloc.allocated,
         status: 'Sent',
         type: alloc.type,
@@ -201,8 +245,31 @@ export function StoreProvider({ children }) {
 
   const acceptProcurementRequest = useCallback((id) => {
     setProcurementRequests(prev => prev.map(r => r.id === id ? { ...r, status: 'Accepted' } : r));
-    addNotification('Procurement request accepted', 'success');
-  }, [addNotification]);
+    const req = procurementRequests.find(r => r.id === id);
+    if (req) {
+      // Logic Flow: Farmer accepting creates a Quality Batch for Cluster to inspect
+      // Also marks farmer stock as Reserved
+      setFarmerStock(prev => prev.map(s => s.id === req.stockId ? { ...s, qty: s.qty - req.qty, status: s.qty - req.qty <= 0 ? 'Reserved' : 'Available' } : s));
+      
+      const newBatch = {
+        id: `QI-${Date.now().toString().slice(-4)}`,
+        farmerId: req.farmerId,
+        farmerName: req.farmerName,
+        clusterId: 'c1',
+        clusterName: 'Thanjavur Cluster',
+        product: req.product,
+        declaredWeight: req.qty,
+        actualWeight: req.qty,
+        damage: 0,
+        freshness: 100,
+        quality: 100,
+        status: 'Pending Inspection',
+        date: new Date().toISOString().split('T')[0],
+      };
+      setQualityBatches(prev => [newBatch, ...prev]);
+      addNotification('Request accepted. Quality Inspection batch generated.', 'success');
+    }
+  }, [addNotification, procurementRequests]);
 
   const rejectProcurementRequest = useCallback((id) => {
     setProcurementRequests(prev => prev.map(r => r.id === id ? { ...r, status: 'Rejected' } : r));
@@ -216,11 +283,27 @@ export function StoreProvider({ children }) {
       const newStatus = partial ? 'Partial' : 'Approved';
       // Add to inventory
       const acceptedQty = partial ? Math.floor(b.actualWeight * 0.6) : b.actualWeight;
-      setInventory(inv => inv.map(i =>
-        i.product === b.product && i.warehouseId === 'w1'
-          ? { ...i, qty: i.qty + acceptedQty }
-          : i
-      ));
+      const prod = PRODUCTS.find(p => p.name === b.product);
+      
+      if (prod) {
+        setInventory(inv => [
+          {
+            id: `inv_w1_${Date.now()}`,
+            warehouseId: 'w1',
+            warehouseName: 'Chennai Central Hub',
+            productId: prod.id,
+            product: prod.name,
+            batchId: `BCH-${Date.now().toString().slice(-4)}`,
+            qty: acceptedQty,
+            arrivalDate: new Date().toISOString().split('T')[0],
+            expiryDate: new Date(Date.now() + 5 * 86400000).toISOString().split('T')[0], // 5 days shelf life
+            daysLeft: 5,
+            status: 'Good'
+          },
+          ...inv
+        ]);
+      }
+      
       addNotification(`Batch ${id} ${partial ? 'partially accepted' : 'approved'} — ${acceptedQty}kg added to inventory`, 'success');
       return { ...b, status: newStatus };
     }));
@@ -288,18 +371,18 @@ export function StoreProvider({ children }) {
     const todayOrders = orders.filter(o => o.date === new Date().toISOString().split('T')[0]);
     const spike = simulations.demandSpike ? 2 : 1;
     return {
-      totalCustomers: 524,
-      totalFarmers: 150,
-      totalClusters: 4,
-      totalWarehouses: 3,
-      ordersToday: todayOrders.length + 235,
-      revenueToday: (todayOrders.reduce((a, o) => a + o.total, 0) + 145000) * spike,
+      totalCustomers: customers.length,
+      totalFarmers: farmers.length,
+      totalClusters: clusters.length,
+      totalWarehouses: warehouses.length,
+      ordersToday: todayOrders.length,
+      revenueToday: (todayOrders.reduce((a, o) => a + o.total, 0)) * spike,
       activeDeliveries: deliveries.filter(d => d.status === 'In Progress').length,
       pendingOrders: orders.filter(o => o.status === 'Order Placed').length,
       wastagePercent: simulations.qualityRejection ? 8.4 : 2.4,
-      inventoryHealth: inventory.filter(i => i.status === 'Good').length / inventory.length * 100,
+      inventoryHealth: inventory.length > 0 ? (inventory.filter(i => i.status === 'Good').length / inventory.length * 100) : 0,
     };
-  }, [orders, deliveries, inventory, simulations]);
+  }, [orders, deliveries, inventory, simulations, customers.length, farmers.length, clusters.length, warehouses.length]);
 
   const value = {
     // Auth
