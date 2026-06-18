@@ -139,7 +139,7 @@ export default function Login() {
                   />
                   <span className="text-sm text-slate-600">Remember me</span>
                 </label>
-                <a href="#" className="text-sm text-brand-600 font-semibold hover:text-brand-700">Forgot password?</a>
+                <button type="button" className="text-sm text-brand-600 font-semibold hover:text-brand-700">Forgot password?</button>
               </div>
 
               <button type="submit" disabled={loading}
@@ -153,7 +153,7 @@ export default function Login() {
 
             <p className="mt-6 text-center text-sm text-slate-500">
               Don't have an account?{' '}
-              <a href="#" className="text-brand-600 font-semibold hover:text-brand-700">Register now</a>
+              <button type="button" className="text-brand-600 font-semibold hover:text-brand-700">Register now</button>
             </p>
 
             <p className="mt-4 text-center text-xs text-slate-400 bg-slate-50 rounded-xl py-2">

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { StatCard } from '../../components/ui/UIKit';
 import { Sprout, IndianRupee, TrendingUp, Calendar, Star, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function FarmerDashboard() {
   const { farmerStock, procurementRequests, acceptProcurementRequest, rejectProcurementRequest, currentUser } = useStore();
@@ -78,7 +79,7 @@ export default function FarmerDashboard() {
         <div className="bg-white rounded-2xl border border-slate-100 shadow-card p-5">
           <div className="flex items-center justify-between mb-5">
             <h2 className="font-bold text-slate-900">🌾 Current Stock</h2>
-            <a href="/farmer/stock" className="text-brand-600 text-xs font-semibold hover:underline">Manage →</a>
+            <Link to="/farmer/stock" className="text-brand-600 text-xs font-semibold hover:underline">Manage →</Link>
           </div>
           <div className="space-y-3">
             {myStock.slice(0, 5).map(s => (

@@ -2,6 +2,7 @@ import React from 'react';
 import { useStore } from '../../context/StoreContext';
 import { StatCard, ProgressBar } from '../../components/ui/UIKit';
 import { Users, Tractor, Building2, Truck, ShoppingCart, IndianRupee, AlertTriangle, Activity } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
 const COLORS = ['#16a34a','#3b82f6','#f59e0b','#8b5cf6','#ef4444','#06b6d4'];
@@ -122,7 +123,7 @@ export default function AdminDashboard() {
       <div className="bg-white rounded-2xl border border-slate-100 shadow-card overflow-hidden">
         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
           <h2 className="font-bold text-slate-900">🧾 Recent Orders</h2>
-          <a href="/admin/orders" className="text-brand-600 text-sm font-semibold hover:underline">View all →</a>
+          <Link to="/admin/orders" className="text-brand-600 text-sm font-semibold hover:underline">View all →</Link>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">

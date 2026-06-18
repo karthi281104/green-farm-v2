@@ -2,6 +2,7 @@ import React from 'react';
 import { useStore } from '../../context/StoreContext';
 import { StatCard, ProgressBar } from '../../components/ui/UIKit';
 import { PackageOpen, CheckCircle, XCircle, Users, Truck, AlertTriangle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function ClusterDashboard() {
   const { farmerStock, qualityBatches, clusters, currentUser } = useStore();
@@ -54,7 +55,7 @@ export default function ClusterDashboard() {
         <div className="bg-white rounded-2xl border border-slate-100 shadow-card p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-bold text-slate-900">Incoming Produce</h2>
-            <a href="/cluster/inspection" className="text-brand-600 text-xs font-semibold hover:underline">Inspect →</a>
+            <Link to="/cluster/inspection" className="text-brand-600 text-xs font-semibold hover:underline">Inspect →</Link>
           </div>
           <div className="space-y-3">
             {incoming.length === 0 ? (
