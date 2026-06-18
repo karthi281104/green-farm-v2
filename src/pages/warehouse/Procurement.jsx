@@ -113,30 +113,45 @@ export default function ProcurementEngine() {
             </div>
           </div>
 
+          {/* AI Reasoning Section */}
+          <div className="bg-brand-50/50 px-5 py-4 border-b border-slate-100">
+            <p className="text-xs font-bold text-brand-700 mb-2 uppercase tracking-wide">🧠 AI Restocking Analysis</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {req.reasons && req.reasons.map((reason, i) => (
+                <div key={i} className="flex items-start gap-2 text-sm text-slate-700 bg-white px-3 py-2 rounded-lg border border-brand-100 shadow-sm">
+                  <span className="leading-tight">{reason}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {req.allocations.length === 0 ? (
             <div className="p-6 text-center text-slate-400 text-sm">
               <AlertTriangle size={24} className="text-amber-400 mx-auto mb-2"/>
               No farmer stock available for this product
             </div>
           ) : (
-            <div className="divide-y divide-slate-50">
+            <div className="divide-y divide-slate-50 bg-white">
+              <div className="px-5 py-3 bg-slate-50/80 text-xs font-bold text-slate-500 border-b border-slate-100">
+                RECOMMENDED SOURCING
+              </div>
               {req.allocations.map((alloc, i) => (
-                <div key={i} className="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                <div key={i} className="p-5 flex items-center justify-between hover:bg-slate-50 transition-colors">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 bg-slate-100 rounded-xl flex items-center justify-center">
-                      <MapPin size={16} className="text-slate-400"/>
+                    <div className="w-10 h-10 bg-brand-50 rounded-xl flex items-center justify-center">
+                      <MapPin size={18} className="text-brand-600"/>
                     </div>
                     <div>
-                      <p className="font-bold text-slate-900 text-sm">{alloc.farmerName}</p>
-                      <p className="text-xs text-slate-400">{alloc.distance} · Score: <span className="text-brand-600 font-semibold">{alloc.score}%</span></p>
+                      <p className="font-bold text-slate-900">{alloc.farmerName}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">{alloc.distance} · Score: <span className="text-brand-600 font-semibold">{alloc.score}%</span></p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-6">
                     <div className="text-right">
-                      <p className="font-bold text-slate-900 text-sm">{alloc.allocated} kg</p>
-                      <p className="text-xs text-slate-400">allocated</p>
+                      <p className="font-bold text-slate-900 text-base">{alloc.allocated} kg</p>
+                      <p className="text-xs text-slate-400 uppercase tracking-wide">Allocated</p>
                     </div>
-                    <span className={`text-xs font-bold px-2.5 py-1 rounded-xl ${alloc.type === 'Large' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600'}`}>
+                    <span className={`text-xs font-bold px-3 py-1.5 rounded-xl ${alloc.type === 'Large' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600'}`}>
                       {alloc.type === 'Large' ? '🚛 Direct Pickup' : '📦 Cluster Zone'}
                     </span>
                   </div>

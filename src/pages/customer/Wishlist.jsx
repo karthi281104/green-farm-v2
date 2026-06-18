@@ -1,6 +1,7 @@
 import React from 'react';
 import { Heart, ShoppingCart, Plus } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { Link } from 'react-router-dom';
 import { EmptyState } from '../../components/ui/UIKit';
 
 export default function Wishlist() {
@@ -15,7 +16,7 @@ export default function Wishlist() {
           icon={Heart}
           title="Your wishlist is empty"
           description="Save products you love for later"
-          action={<a href="/customer/home" className="bg-brand-600 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-brand-700 transition-colors text-sm">Explore Products</a>}
+          action={<Link to="/customer/home" className="bg-brand-600 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-brand-700 transition-colors text-sm inline-block">Explore Products</Link>}
         />
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">

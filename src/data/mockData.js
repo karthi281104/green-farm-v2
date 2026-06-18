@@ -12,6 +12,12 @@ export const PRODUCTS = [
   { id:'p3', name:'Banana',   category:'Fruits',     price:52,  unit:'dozen', minStock:100, image:'https://images.unsplash.com/photo-1571501474524-124b8d145e57?w=400&q=80', organic:true,  seasonal:false },
   { id:'p4', name:'Apple',    category:'Fruits',     price:160, unit:'kg', minStock:50,  image:'https://images.unsplash.com/photo-1560806887-1e4cd0b6fac6?w=400&q=80', organic:false, seasonal:true  },
   { id:'p5', name:'Rose',     category:'Flowers',    price:220, unit:'kg', minStock:20,  image:'https://images.unsplash.com/photo-1496062031456-07b8f162a322?w=400&q=80', organic:true,  seasonal:false },
+  { id:'p6', name:'Carrot',   category:'Vegetables', price:60,  unit:'kg', minStock:80,  image:'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=400&q=80', organic:true,  seasonal:false },
+  { id:'p7', name:'Potato',   category:'Vegetables', price:35,  unit:'kg', minStock:200, image:'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400&q=80', organic:false, seasonal:false },
+  { id:'p8', name:'Mango',    category:'Fruits',     price:120, unit:'kg', minStock:60,  image:'https://images.unsplash.com/photo-1553279768-865429fa0078?w=400&q=80', organic:true,  seasonal:true  },
+  { id:'p9', name:'Guava',    category:'Fruits',     price:80,  unit:'kg', minStock:50,  image:'https://images.unsplash.com/photo-1536511132770-e5058c7e8c46?w=400&q=80', organic:false, seasonal:true  },
+  { id:'p10',name:'Jasmine',  category:'Flowers',    price:300, unit:'kg', minStock:10,  image:'https://images.unsplash.com/photo-1620853516593-35f115598694?w=400&q=80', organic:true,  seasonal:false },
+  { id:'p11',name:'Marigold', category:'Flowers',    price:150, unit:'kg', minStock:30,  image:'https://images.unsplash.com/photo-1563241527-3004b7be0ffd?w=400&q=80', organic:true,  seasonal:true  },
 ];
 
 // ─── WAREHOUSES & CLUSTERS (1 each for simplicity) ───
@@ -34,17 +40,22 @@ export const FARMERS = [
 
 // ─── FARMER STOCK ───
 export const generateFarmerStock = () => [
-  { id: 'fs1', farmerId: 'f1', farmerName: 'Ramesh Kumar', clusterName: 'Thanjavur Cluster', product: 'Tomato', qty: 150, harvestDate: fmt(addDays(new Date(), 1)), status: 'Available' },
-  { id: 'fs2', farmerId: 'f2', farmerName: 'Suresh Pillai', clusterName: 'Thanjavur Cluster', product: 'Onion', qty: 300, harvestDate: fmt(addDays(new Date(), 2)), status: 'Available' },
-  { id: 'fs3', farmerId: 'f3', farmerName: 'Muthu Vel', clusterName: 'Thanjavur Cluster', product: 'Banana', qty: 100, harvestDate: fmt(addDays(new Date(), 0)), status: 'Available' },
+  { id: 'fs1', farmerId: 'f1', farmerName: 'Ramesh Kumar', clusterName: 'Thanjavur Cluster', product: 'Tomato', category: 'Vegetables', qty: 150, harvestDate: fmt(addDays(new Date(), 1)), status: 'Available' },
+  { id: 'fs2', farmerId: 'f2', farmerName: 'Suresh Pillai', clusterName: 'Thanjavur Cluster', product: 'Onion', category: 'Vegetables', qty: 300, harvestDate: fmt(addDays(new Date(), 2)), status: 'Available' },
+  { id: 'fs3', farmerId: 'f3', farmerName: 'Muthu Vel', clusterName: 'Thanjavur Cluster', product: 'Banana', category: 'Fruits', qty: 100, harvestDate: fmt(addDays(new Date(), 0)), status: 'Available' },
+  { id: 'fs4', farmerId: 'f4', farmerName: 'Karthik N', clusterName: 'Thanjavur Cluster', product: 'Mango', category: 'Fruits', qty: 200, harvestDate: fmt(addDays(new Date(), 1)), status: 'Pending' },
+  { id: 'fs5', farmerId: 'f5', farmerName: 'Selvan R', clusterName: 'Thanjavur Cluster', product: 'Jasmine', category: 'Flowers', qty: 50, harvestDate: fmt(addDays(new Date(), 0)), status: 'Available' },
 ];
 
 // ─── INVENTORY ───
 export const generateInventory = () => [
-  { id: 'inv_w1_p1', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p1', product: 'Tomato', batchId: 'BCH-1001', qty: 250, arrivalDate: fmt(addDays(new Date(), -2)), expiryDate: fmt(addDays(new Date(), 3)), daysLeft: 3, status: 'Good' },
-  { id: 'inv_w1_p2', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p2', product: 'Onion', batchId: 'BCH-1002', qty: 400, arrivalDate: fmt(addDays(new Date(), -5)), expiryDate: fmt(addDays(new Date(), 10)), daysLeft: 10, status: 'Good' },
-  { id: 'inv_w1_p3', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p3', product: 'Banana', batchId: 'BCH-1003', qty: 30, arrivalDate: fmt(addDays(new Date(), -4)), expiryDate: fmt(addDays(new Date(), 1)), daysLeft: 1, status: 'Expiring Soon' },
-  { id: 'inv_w1_p4', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p4', product: 'Apple', batchId: 'BCH-1004', qty: 0, arrivalDate: fmt(addDays(new Date(), -10)), expiryDate: fmt(addDays(new Date(), -1)), daysLeft: -1, status: 'Out of Stock' },
+  { id: 'inv_w1_p1', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p1', product: 'Tomato', category: 'Vegetables', batchId: 'BCH-1001', qty: 250, arrivalDate: fmt(addDays(new Date(), -2)), expiryDate: fmt(addDays(new Date(), 3)), daysLeft: 3, status: 'Good' },
+  { id: 'inv_w1_p2', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p2', product: 'Onion', category: 'Vegetables', batchId: 'BCH-1002', qty: 400, arrivalDate: fmt(addDays(new Date(), -5)), expiryDate: fmt(addDays(new Date(), 10)), daysLeft: 10, status: 'Good' },
+  { id: 'inv_w1_p3', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p3', product: 'Banana', category: 'Fruits', batchId: 'BCH-1003', qty: 30, arrivalDate: fmt(addDays(new Date(), -4)), expiryDate: fmt(addDays(new Date(), 1)), daysLeft: 1, status: 'Expiring Soon' },
+  { id: 'inv_w1_p4', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p4', product: 'Apple', category: 'Fruits', batchId: 'BCH-1004', qty: 0, arrivalDate: fmt(addDays(new Date(), -10)), expiryDate: fmt(addDays(new Date(), -1)), daysLeft: -1, status: 'Out of Stock' },
+  { id: 'inv_w1_p6', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p6', product: 'Carrot', category: 'Vegetables', batchId: 'BCH-1005', qty: 150, arrivalDate: fmt(addDays(new Date(), -1)), expiryDate: fmt(addDays(new Date(), 5)), daysLeft: 5, status: 'Good' },
+  { id: 'inv_w1_p8', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p8', product: 'Mango', category: 'Fruits', batchId: 'BCH-1006', qty: 80, arrivalDate: fmt(addDays(new Date(), -2)), expiryDate: fmt(addDays(new Date(), 2)), daysLeft: 2, status: 'Expiring Soon' },
+  { id: 'inv_w1_p10', warehouseId: 'w1', warehouseName: 'Chennai Central Hub', productId: 'p10', product: 'Jasmine', category: 'Flowers', batchId: 'BCH-1007', qty: 5, arrivalDate: fmt(addDays(new Date(), -1)), expiryDate: fmt(addDays(new Date(), 1)), daysLeft: 1, status: 'Low Stock' },
 ];
 
 // ─── CUSTOMERS (5 curated) ───
@@ -73,7 +84,7 @@ export const generateProcurementRequests = () => [];
 
 // ─── QUALITY BATCHES (Small set) ───
 export const generateQualityBatches = () => [
-  { id: 'QI-6001', farmerId: 'f1', farmerName: 'Ramesh Kumar', clusterId: 'c1', clusterName: 'Thanjavur Cluster', product: 'Tomato', declaredWeight: 100, actualWeight: 98, damage: 2, freshness: 95, quality: 92, status: 'Pending Inspection', date: fmt(new Date()) },
+  { id: 'QI-6001', farmerId: 'f1', farmerName: 'Ramesh Kumar', clusterId: 'c1', clusterName: 'Thanjavur Cluster', product: 'Tomato', category: 'Vegetables', declaredWeight: 100, actualWeight: 98, damage: 2, freshness: 95, quality: 92, status: 'Pending Inspection', date: fmt(new Date()) },
 ];
 
 // ─── ANALYTICS ───

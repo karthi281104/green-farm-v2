@@ -96,18 +96,7 @@ export default function CustomerLayout() {
           </div>
         </div>
 
-        {/* Categories */}
-        <nav className="border-t border-slate-100 overflow-x-auto hide-scrollbar bg-white">
-          <div className="max-w-7xl mx-auto px-4 flex gap-1 py-2">
-            {CATEGORIES.map(cat => (
-              <button key={cat}
-                className="px-4 py-1.5 rounded-full text-sm font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700 whitespace-nowrap transition-colors"
-              >
-                {cat === 'Organic' ? '🌿 ' : cat === 'Seasonal' ? '🍂 ' : ''}{cat}
-              </button>
-            ))}
-          </div>
-        </nav>
+        {/* Redundant Categories nav removed as it's handled by Home.jsx */}
       </header>
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-8">
@@ -132,7 +121,11 @@ export default function CustomerLayout() {
             <div key={section.title}>
               <h4 className="font-bold text-slate-900 mb-3 text-sm">{section.title}</h4>
               <ul className="space-y-2">
-                {section.links.map(l => <li key={l}><a href="#" className="text-sm text-slate-500 hover:text-brand-600 transition-colors">{l}</a></li>)}
+                {section.links.map(l => (
+                  <li key={l}>
+                    <button onClick={() => {}} className="text-sm text-slate-500 hover:text-brand-600 transition-colors text-left">{l}</button>
+                  </li>
+                ))}
               </ul>
             </div>
           ))}

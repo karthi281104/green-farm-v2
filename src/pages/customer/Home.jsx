@@ -6,10 +6,14 @@ import { useNavigate } from 'react-router-dom';
 const CATEGORIES = ['All', 'Vegetables', 'Fruits', 'Flowers'];
 
 function ProductCard({ product }) {
-  const { addToCart, toggleWishlist, wishlist, cart } = useStore();
+  const { addToCart, toggleWishlist, wishlist, cart, inventory } = useStore();
   const inWishlist = wishlist.includes(product.id);
   const cartItem = cart.find(i => i.id === product.id);
-  const outOfStock = product.stock === 0;
+  
+  const availableStock = inventory
+    .filter(i => i.productId === product.id && i.qty > 0)
+    .reduce((sum, i) => sum + i.qty, 0);
+  const outOfStock = availableStock === 0;
 
   return (
     <div className="bg-white rounded-2xl border border-slate-100 shadow-card hover:shadow-card-hover transition-all group overflow-hidden">
@@ -26,6 +30,7 @@ function ProductCard({ product }) {
         </button>
       </div>
       <div className="p-3">
+        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">{product.category}</span>
         <div className="flex items-start justify-between mb-1">
           <h3 className="font-bold text-slate-900 text-sm leading-tight">{product.name}</h3>
           <div className="flex items-center gap-0.5 text-amber-400 shrink-0">
@@ -43,7 +48,7 @@ function ProductCard({ product }) {
               <div className="flex items-center gap-1 bg-brand-50 rounded-xl overflow-hidden border border-brand-200">
                 <button onClick={() => addToCart(product, -1)} className="w-8 h-8 flex items-center justify-center text-brand-600 hover:bg-brand-100 transition-colors font-bold">−</button>
                 <span className="w-5 text-center text-sm font-bold text-brand-700">{cartItem.quantity}</span>
-                <button onClick={() => addToCart(product)} className="w-8 h-8 flex items-center justify-center text-brand-600 hover:bg-brand-100 transition-colors font-bold">+</button>
+                <button onClick={() => addToCart(product)} disabled={cartItem.quantity >= availableStock} className={`w-8 h-8 flex items-center justify-center font-bold transition-colors ${cartItem.quantity >= availableStock ? 'text-slate-300' : 'text-brand-600 hover:bg-brand-100'}`}>+</button>
               </div>
             ) : (
               <button onClick={() => addToCart(product)}
@@ -53,6 +58,9 @@ function ProductCard({ product }) {
               </button>
             )
           )}
+          {outOfStock && (
+             <span className="text-xs font-bold text-slate-400 bg-slate-100 px-2 py-1.5 rounded-lg">No Stock</span>
+          )}
         </div>
       </div>
     </div>
@@ -60,7 +68,7 @@ function ProductCard({ product }) {
 }
 
 export default function CustomerHome() {
-  const { products } = useStore();
+  const { products, addNotification } = useStore();
   const [activeCategory, setActiveCategory] = useState('All');
   const navigate = useNavigate();
 
@@ -127,7 +135,7 @@ export default function CustomerHome() {
               <h2 className="text-xl font-bold text-slate-900">⭐ Featured Products</h2>
               <p className="text-sm text-slate-500">Handpicked for freshness</p>
             </div>
-            <button className="text-brand-600 text-sm font-semibold hover:text-brand-700 flex items-center gap-1">View all <ChevronRight size={16}/></button>
+            <button onClick={() => document.getElementById('all-products')?.scrollIntoView({ behavior: 'smooth' })} className="text-brand-600 text-sm font-semibold hover:text-brand-700 flex items-center gap-1">View all <ChevronRight size={16}/></button>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {featured.map(p => <ProductCard key={p.id} product={p}/>)}
@@ -145,12 +153,12 @@ export default function CustomerHome() {
             </div>
             <p className="text-amber-100 text-sm">On all vegetables for the next 2 hours</p>
           </div>
-          <button className="bg-white text-amber-700 px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-amber-50">Shop Now</button>
+          <button onClick={() => { setActiveCategory('Vegetables'); document.getElementById('all-products')?.scrollIntoView({ behavior: 'smooth' }); }} className="bg-white text-amber-700 px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-amber-50 shadow-sm transition-transform active:scale-95">Shop Now</button>
         </div>
       )}
 
       {/* All / Filtered Products */}
-      <section>
+      <section id="all-products">
         <div className="flex items-center justify-between mb-5">
           <div>
             <h2 className="text-xl font-bold text-slate-900">{activeCategory === 'All' ? '🛒 All Products' : `${activeCategory}`}</h2>
@@ -174,7 +182,7 @@ export default function CustomerHome() {
         </div>
         <div className="flex gap-3 shrink-0">
           {['₹299/week','₹999/month'].map(plan => (
-            <button key={plan} className="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-colors">{plan}</button>
+            <button key={plan} onClick={() => addNotification('Subscription added to cart! (Demo)', 'success')} className="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95">{plan}</button>
           ))}
         </div>
       </div>

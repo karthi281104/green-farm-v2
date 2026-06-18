@@ -104,8 +104,11 @@ export default function QualityInspection() {
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center"><Scale size={18} className="text-amber-600"/></div>
                 <div>
-                  <p className="font-bold text-slate-900 text-sm">{batch.product}</p>
-                  <p className="text-xs text-slate-400">{batch.id} · {batch.farmerName} · {batch.declaredWeight} kg</p>
+                  <div className="flex items-center gap-2">
+                    <p className="font-bold text-slate-900 text-sm">{batch.product}</p>
+                    <span className="text-[10px] uppercase tracking-wider font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">{batch.category}</span>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-0.5">{batch.id} · {batch.farmerName} · {batch.declaredWeight} kg</p>
                 </div>
               </div>
               <Btn onClick={() => setSelected(batch)} size="sm">Inspect</Btn>
@@ -122,12 +125,15 @@ export default function QualityInspection() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50"><tr>{['Batch ID','Product','Farmer','Weight','Quality','Status'].map(h => <th key={h} className="px-4 py-3 text-xs font-semibold text-slate-500">{h}</th>)}</tr></thead>
+            <thead className="bg-slate-50"><tr>{['Batch ID','Product','Category','Farmer','Weight','Quality','Status'].map(h => <th key={h} className="px-4 py-3 text-xs font-semibold text-slate-500">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-slate-50">
               {inspected.slice(0, 20).map(b => (
                 <tr key={b.id} className="hover:bg-slate-50">
                   <td className="px-4 py-3 font-mono text-xs text-slate-500">{b.id}</td>
                   <td className="px-4 py-3 font-bold text-slate-900">{b.product}</td>
+                  <td className="px-4 py-3">
+                    <span className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-lg font-semibold">{b.category}</span>
+                  </td>
                   <td className="px-4 py-3 text-slate-600">{b.farmerName}</td>
                   <td className="px-4 py-3 text-brand-700 font-semibold">{b.actualWeight} kg</td>
                   <td className="px-4 py-3">

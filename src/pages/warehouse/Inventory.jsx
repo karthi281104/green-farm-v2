@@ -9,11 +9,13 @@ export default function WarehouseInventory() {
   const { inventory } = useStore();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [categoryFilter, setCategoryFilter] = useState('All');
   const [sortBy, setSortBy] = useState('product');
 
   const filtered = inventory
     .filter(i => i.product.toLowerCase().includes(search.toLowerCase()))
     .filter(i => statusFilter === 'All' || i.status === statusFilter)
+    .filter(i => categoryFilter === 'All' || i.category === categoryFilter)
     .sort((a, b) => {
       if (sortBy === 'qty') return b.qty - a.qty;
       if (sortBy === 'expiry') return a.daysLeft - b.daysLeft;
@@ -59,6 +61,14 @@ export default function WarehouseInventory() {
               >{s}</button>
             ))}
           </div>
+          <select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}
+            className="border border-slate-200 rounded-xl px-3 py-1.5 text-sm outline-none focus:border-brand-400 bg-white"
+          >
+            <option value="All">All Categories</option>
+            <option value="Vegetables">Vegetables</option>
+            <option value="Fruits">Fruits</option>
+            <option value="Flowers">Flowers</option>
+          </select>
           <select value={sortBy} onChange={e => setSortBy(e.target.value)}
             className="border border-slate-200 rounded-xl px-3 py-1.5 text-sm outline-none focus:border-brand-400 bg-white"
           >
@@ -72,7 +82,7 @@ export default function WarehouseInventory() {
           <table className="w-full text-sm text-left">
             <thead className="bg-white border-b border-slate-100">
               <tr>
-                {['Product','Batch ID','Warehouse','Qty (kg)','Arrived','Expires','Days Left','Status'].map(h => (
+                {['Product','Category','Batch ID','Warehouse','Qty (kg)','Arrived','Expires','Days Left','Status'].map(h => (
                   <th key={h} className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">{h}</th>
                 ))}
               </tr>
@@ -81,6 +91,11 @@ export default function WarehouseInventory() {
               {filtered.map(item => (
                 <tr key={item.id} className={`hover:bg-slate-50 transition-colors ${item.status === 'Out of Stock' ? 'opacity-60' : ''}`}>
                   <td className="px-4 py-3 font-bold text-slate-900">{item.product}</td>
+                  <td className="px-4 py-3">
+                    <span className={`text-xs px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-600`}>
+                      {item.category === 'Vegetables' ? '🥬' : item.category === 'Fruits' ? '🍎' : '🌸'} {item.category}
+                    </span>
+                  </td>
                   <td className="px-4 py-3 text-xs text-slate-400 font-mono">{item.batchId}</td>
                   <td className="px-4 py-3 text-slate-600 text-xs">{item.warehouseName.split(' ')[0]}</td>
                   <td className="px-4 py-3">

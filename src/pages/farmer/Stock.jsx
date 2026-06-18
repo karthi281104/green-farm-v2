@@ -3,15 +3,24 @@ import { useStore } from '../../context/StoreContext';
 import { Modal, StatusBadge, Btn, SearchBar } from '../../components/ui/UIKit';
 import { Plus, Edit2, Trash2 } from 'lucide-react';
 
-const PRODUCTS_LIST = ['Tomato','Onion','Potato','Carrot','Beans','Brinjal','Banana','Apple','Mango','Guava','Papaya','Rose','Jasmine','Marigold'];
 
-function StockForm({ initial = {}, onSave, onCancel }) {
+
+function StockForm({ initial = {}, onSave, onCancel, products = [] }) {
   const [form, setForm] = useState({
-    product: initial.product || 'Tomato',
+    product: initial.product || (products[0]?.name || 'Tomato'),
     qty: initial.qty || 50,
     harvestDate: initial.harvestDate || new Date().toISOString().split('T')[0],
     status: initial.status || 'Available',
   });
+  
+  // Find category based on selected product
+  const selectedProductObj = products.find(p => p.name === form.product);
+  const category = selectedProductObj?.category || initial.category || 'Vegetables';
+
+  const handleSave = () => {
+    onSave({ ...form, category });
+  };
+
   return (
     <div className="space-y-4">
       <div>
@@ -19,7 +28,7 @@ function StockForm({ initial = {}, onSave, onCancel }) {
         <select value={form.product} onChange={e => setForm({...form, product: e.target.value})}
           className="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-100 outline-none"
         >
-          {PRODUCTS_LIST.map(p => <option key={p}>{p}</option>)}
+          {products.map(p => <option key={p.id} value={p.name}>{p.name} ({p.category})</option>)}
         </select>
       </div>
       <div>
@@ -43,7 +52,7 @@ function StockForm({ initial = {}, onSave, onCancel }) {
         </select>
       </div>
       <div className="flex gap-3 pt-2">
-        <Btn onClick={() => onSave(form)} variant="primary" className="flex-1">Save Stock</Btn>
+        <Btn onClick={handleSave} variant="primary" className="flex-1">Save Stock</Btn>
         <Btn onClick={onCancel} variant="secondary" className="flex-1">Cancel</Btn>
       </div>
     </div>
@@ -51,7 +60,7 @@ function StockForm({ initial = {}, onSave, onCancel }) {
 }
 
 export default function FarmerStock() {
-  const { farmerStock, addFarmerStock, updateFarmerStock, deleteFarmerStock, currentUser } = useStore();
+  const { farmerStock, addFarmerStock, updateFarmerStock, deleteFarmerStock, currentUser, products } = useStore();
   const [search, setSearch] = useState('');
   const [addOpen, setAddOpen] = useState(false);
   const [editItem, setEditItem] = useState(null);
@@ -87,7 +96,7 @@ export default function FarmerStock() {
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50 border-b border-slate-100">
               <tr>
-                {['Product','Quantity','Harvest Date','Cluster','Status','Actions'].map(h => (
+                {['Product','Category','Quantity','Harvest Date','Cluster','Status','Actions'].map(h => (
                   <th key={h} className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{h}</th>
                 ))}
               </tr>
@@ -96,6 +105,9 @@ export default function FarmerStock() {
               {filtered.slice(0, 30).map(s => (
                 <tr key={s.id} className="hover:bg-slate-50 transition-colors">
                   <td className="px-4 py-3 font-bold text-slate-900">{s.product}</td>
+                  <td className="px-4 py-3">
+                    <span className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-lg font-semibold">{s.category || 'Vegetables'}</span>
+                  </td>
                   <td className="px-4 py-3 font-semibold text-brand-700">{s.qty} kg</td>
                   <td className="px-4 py-3 text-slate-600">{s.harvestDate}</td>
                   <td className="px-4 py-3 text-slate-500 text-xs">{s.clusterName}</td>
@@ -118,10 +130,10 @@ export default function FarmerStock() {
       </div>
 
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Add New Stock">
-        <StockForm onSave={handleAdd} onCancel={() => setAddOpen(false)}/>
+        <StockForm products={products} onSave={handleAdd} onCancel={() => setAddOpen(false)}/>
       </Modal>
       <Modal open={!!editItem} onClose={() => setEditItem(null)} title="Edit Stock Entry">
-        <StockForm initial={editItem} onSave={handleEdit} onCancel={() => setEditItem(null)}/>
+        <StockForm products={products} initial={editItem} onSave={handleEdit} onCancel={() => setEditItem(null)}/>
       </Modal>
     </div>
   );
